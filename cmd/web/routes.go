@@ -1,8 +1,12 @@
 package main
 
-import "net/http"
+import (
+	"net/http"
 
-func routes(app *application) *http.ServeMux {
+	"github.com/Jouini-Mohamed-Chaker/snippetbox/internal/chain"
+)
+
+func routes(app *application) http.Handler {
 	mux := http.NewServeMux()
 
 	fileServer := http.FileServer(neuteredFileSystem{http.Dir("./ui/static/")})
@@ -13,5 +17,7 @@ func routes(app *application) *http.ServeMux {
 	mux.HandleFunc("/snippet/view", app.snippetView)
 	mux.HandleFunc("/snippet/create", app.snippetCreate)
 
-	return mux
+	standardMiddleware := chain.New(app.recoverPanic, app.logRequest, secureHeaders)
+
+	return standardMiddleware.Then(mux)
 }
