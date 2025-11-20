@@ -52,3 +52,4 @@ func (app *application) render(w http.ResponseWriter, status int, page string, d
 
 	buf.WriteTo(w)
 }
+
