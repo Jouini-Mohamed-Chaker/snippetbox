@@ -6,6 +6,7 @@ import (
 	"os"
 
 	"github.com/Jouini-Mohamed-Chaker/snippetbox/internal/models"
+	"github.com/go-playground/form/v4"
 	_ "github.com/mattn/go-sqlite3"
 )
 
@@ -30,11 +31,14 @@ func main() {
 		errorLog.Fatal(err)
 	}
 
+	formDecoder := form.NewDecoder()
+
 	app := &application{
 		errorLog: errorLog,
 		infoLog: infoLog,
 		snippets: &models.SnippetModel{DB: db},
 		templateCache: templateCache,
+		formDecoder: formDecoder,
 	}
 
 	mux := routes(app)
