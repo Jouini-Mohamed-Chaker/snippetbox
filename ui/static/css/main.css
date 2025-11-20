@@ -226,6 +226,13 @@ button:hover {
     border-radius: 3px;
 }
 
+.snippet pre,
+.snippet pre code {
+    white-space: pre-wrap;      /* Allows wrapping */
+    word-break: break-word;     /* Break long words */
+    overflow-wrap: anywhere;    /* Modern browsers */
+}
+
 .snippet pre {
     padding: 18px;
     border-top: 1px solid #E4E5E7;

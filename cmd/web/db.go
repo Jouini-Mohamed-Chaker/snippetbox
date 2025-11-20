@@ -3,7 +3,7 @@ package main
 import "database/sql"
 
 func openDB(dsn string)(*sql.DB, error){
-	db, err := sql.Open("mysql", dsn)
+	db, err := sql.Open("sqlite3", dsn)
 	if err != nil {
 		return nil, err
 	}

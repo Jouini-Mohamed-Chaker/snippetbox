@@ -19,7 +19,7 @@ type SnippetModel struct {
 }
 
 func (m *SnippetModel) Insert(title string, content string, expires int) (int, error){
-	statement := `INSERT INTO snippets (title, content, created, expires) VALUES(?, ?, UTC_TIMESTAMP(), DATE_ADD(UTC_TIMESTAMP(), INTERVAL ? DAY))`
+	statement := `INSERT INTO snippets (title, content, created, expires) VALUES(?, ?, datetime('now'), datetime('now', '+' || ? || ' days'))`
 	
 	result, err := m.DB.Exec(statement, title, content, expires)
 	if err != nil {
@@ -36,7 +36,7 @@ func (m *SnippetModel) Insert(title string, content string, expires int) (int, e
 }
 
 func (m *SnippetModel) Get(id int) (*Snippet, error){
-	statement := `SELECT id, title, content, created, expires FROM snippets WHERE expires > UTC_TIMESTAMP() AND id = ?`
+	statement := `SELECT id, title, content, created, expires FROM snippets WHERE expires > datetime('now') AND id = ?`
 
 	row := m.DB.QueryRow(statement, id)
 
@@ -56,7 +56,7 @@ func (m *SnippetModel) Get(id int) (*Snippet, error){
 }
 
 func (m *SnippetModel) Latest() ([]*Snippet, error){
-	statement := `SELECT id, title, content, created, expires FROM snippets WHERE expires > UTC_TIMESTAMP() ORDER BY id DESC LIMIT 10`
+	statement := `SELECT id, title, content, created, expires FROM snippets WHERE expires > datetime('now') ORDER BY id DESC LIMIT 10`
 
 	rows, err := m.DB.Query(statement)
 	if err != nil {

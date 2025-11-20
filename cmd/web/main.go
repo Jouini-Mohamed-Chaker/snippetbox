@@ -6,30 +6,16 @@ import (
 	"os"
 
 	"github.com/Jouini-Mohamed-Chaker/snippetbox/internal/models"
-	_ "github.com/go-sql-driver/mysql"
+	_ "github.com/mattn/go-sqlite3"
 )
 
-/*
-Tutorial DB info:
-	User: web
-	DB: snippetbox
-	Password: pass
-
-DB info :
-	User : snippetbox
-	DB : snippetboxdb
-	Password: password123
-*/
 
 func main() {
 	addr := flag.String("addr", ":4000", "HTTP network address")
-
-	dsn := flag.String("dsn", "snippetbox:password123@/snippetboxdb?parseTime=true", "MySQL data source name")
-
+	dsn := flag.String("dsn", "./snippetbox.db", "SQLite database file path")
 	flag.Parse()
 
 	infoLog := log.New(os.Stdout, "INFO\t", log.Ldate|log.Ltime)
-
 	errorLog := log.New(os.Stderr, "ERROR\t", log.Ldate|log.Ltime|log.Lshortfile)
 
 	db, err := openDB(*dsn)
