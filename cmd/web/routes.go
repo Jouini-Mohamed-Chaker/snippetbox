@@ -7,24 +7,31 @@ import (
 	"github.com/julienschmidt/httprouter"
 )
 
+const (
+	GET = http.MethodGet
+	POST = http.MethodPost
+)
+
 func routes(app *application) http.Handler {
 	router := httprouter.New()
 
-	router.NotFound = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request){
+	router.NotFound = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		app.notFound(w)
 	})
 
-	router.MethodNotAllowed = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request){
+	router.MethodNotAllowed = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		app.notAllowed(w)
 	})
 
 	fileServer := http.FileServer(neuteredFileSystem{http.Dir("./ui/static/")})
-	router.Handler(http.MethodGet, "/static/*filepath", http.StripPrefix("/static", fileServer))
+	router.Handler(GET, "/static/*filepath", http.StripPrefix("/static", fileServer))
 
-	router.HandlerFunc(http.MethodGet, "/", app.home)
-	router.HandlerFunc(http.MethodGet, "/snippet/view/:id", app.snippetView)
-	router.HandlerFunc(http.MethodGet, "/snippet/create", app.snippetCreate)
-	router.HandlerFunc(http.MethodPost, "/snippet/create", app.snippetCreatePost)
+	dynamicMiddleware := chain.New(app.sessionManager.LoadAndSave)
+
+	router.Handler(GET, "/", dynamicMiddleware.ThenFunc(app.home))
+	router.Handler(GET, "/snippet/view/:id", dynamicMiddleware.ThenFunc(app.snippetView))
+	router.Handler(GET, "/snippet/create", dynamicMiddleware.ThenFunc(app.snippetCreate))
+	router.Handler(POST, "/snippet/create", dynamicMiddleware.ThenFunc(app.snippetCreatePost))
 
 	standardMiddleware := chain.New(app.recoverPanic, app.logRequest, secureHeaders)
 

@@ -1,4 +1,3 @@
--- Create snippets table
 CREATE TABLE IF NOT EXISTS snippets (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     title VARCHAR(100) NOT NULL,
@@ -7,8 +6,14 @@ CREATE TABLE IF NOT EXISTS snippets (
     expires DATETIME NOT NULL
 );
 
--- Create index on expires for faster queries
+CREATE TABLE sessions (
+    token CHAR(43) PRIMARY KEY,
+    data BLOB NOT NULL,
+    expiry TIMESTAMP(6) NOT NULL
+);
+
 CREATE INDEX IF NOT EXISTS idx_snippets_expires ON snippets(expires);
+CREATE INDEX sessions_expiry_idx ON sessions (expiry);
 
 -- Insert 10 sample snippets
 INSERT INTO snippets (title, content, created, expires) VALUES

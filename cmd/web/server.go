@@ -5,7 +5,7 @@ import (
 	"net/http"
 )
 
-func customHttpServer(addr string, logger *log.Logger, handler http.Handler) *http.Server {
+func customHttpServer(addr string,logger *log.Logger, handler http.Handler) *http.Server {
 	return &http.Server{
 		Addr: addr,
 		ErrorLog: logger,
